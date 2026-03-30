@@ -1,0 +1,141 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class BankAccount {
+private:
+    string accountHolder;
+    string accountNumber;
+    double balance;
+
+public:
+    BankAccount(string name, string accNo, double bal) 
+        : accountHolder(name), accountNumber(accNo), balance(bal) {}
+
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            cout << "Deposited: $" << fixed << setprecision(2) << amount << endl;
+        } else {
+            cout << "Invalid amount!\n";
+        }
+    }
+
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            cout << "Withdrawn: $" << fixed << setprecision(2) << amount << endl;
+        } else {
+            cout << "Insufficient balance or invalid amount!\n";
+        }
+    }
+
+    void displayBalance() {
+        cout << "Current Balance: $" << fixed << setprecision(2) << balance << endl;
+    }
+
+    string getAccountNumber() { return accountNumber; }
+    double getBalance() { return balance; }
+};
+
+class Bank {
+private:
+    BankAccount** accounts;
+    int size;
+    int capacity;
+
+public:
+    Bank(int cap = 100) : size(0), capacity(cap) {
+        accounts = new BankAccount*[capacity];
+    }
+
+    void createAccount() {
+        string name, accNo;
+        double initialBalance;
+
+        cout << "Enter Name: ";
+        cin >> name;
+        cout << "Enter Account Number: ";
+        cin >> accNo;
+        cout << "Enter Initial Balance: ";
+        cin >> initialBalance;
+
+        accounts[size++] = new BankAccount(name, accNo, initialBalance);
+        cout << "Account created successfully!\n";
+    }
+
+    BankAccount* findAccount(string accNo) {
+        for (int i = 0; i < size; i++) {
+            if (accounts[i]->getAccountNumber() == accNo) {
+                return accounts[i];
+            }
+        }
+        return nullptr;
+    }
+
+    void performTransaction() {
+        string accNo;
+        int choice;
+        double amount;
+
+        cout << "Enter Account Number: ";
+        cin >> accNo;
+
+        BankAccount* acc = findAccount(accNo);
+        if (!acc) {
+            cout << "Account not found!\n";
+            return;
+        }
+
+        cout << "1. Deposit\n2. Withdraw\n3. Check Balance\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter amount to deposit: ";
+                cin >> amount;
+                acc->deposit(amount);
+                break;
+            case 2:
+                cout << "Enter amount to withdraw: ";
+                cin >> amount;
+                acc->withdraw(amount);
+                break;
+            case 3:
+                acc->displayBalance();
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    }
+
+    ~Bank() {
+        for (int i = 0; i < size; i++) {
+            delete accounts[i];
+        }
+        delete[] accounts;
+    }
+};
+
+int main() {
+    Bank bank;
+    int choice;
+
+    do {
+        cout << "\n=== Banking System ===\n";
+        cout << "1. Create Account\n2. Perform Transaction\n3. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: bank.createAccount(); break;
+            case 2: bank.performTransaction(); break;
+            case 3: cout << "Thank you!\n"; break;
+            default: cout << "Invalid choice!\n";
+        }
+    } while (choice != 3);
+
+    return 0;
+}
